@@ -120,7 +120,8 @@ const starsTxt=r=>r?'★'.repeat(r):'';
 const streak=p=>{let n=1,w=addW(p.w,-1);const k=key(p);while(S.pins.some(q=>q.w===w&&key(q)===k)){n++;w=addW(w,-1)}return n};
 const art=p=>{for(let i=S.pins.length-1;i>=0;i--){const q=S.pins[i];if(key(q)===key(p)&&q.img)return q}return null};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
-function save(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){toast('Couldn’t save in this browser')}}
+function norm(){const m=new Map();[...S.pins].sort((a,b)=>a.w<b.w?-1:1).forEach(p=>{if(p.r)m.set(key(p),p.r)});S.pins.forEach(p=>{p.r=m.get(key(p))||0})}
+function save(){norm();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){toast('Couldn’t save in this browser')}}
 function route(){const h=location.hash.slice(1);if(/^w-\d{4}-\d{2}-\d{2}$/.test(h))return{v:'week',w:h.slice(2)};if(['shelf','albums','backup'].includes(h))return{v:h};return{v:'week',w:THIS}}
 const API=(path,params)=>'https://itunes.apple.com/'+path+'?'+new URLSearchParams(params);
 function jsonp(url){return new Promise((res,rej)=>{const cb='__it'+(++jn),s=document.createElement('script');const clean=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{clean();rej(new Error('no reply'))},8000);window[cb]=d=>{clean();res((d&&d.results)||[])};s.onerror=()=>{clean();rej(new Error('blocked or not found'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
@@ -167,7 +168,7 @@ const clean=p=>({id:String(p.id||uid()),w:p.w,t:String(p.t),a:String(p.a||''),y:
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.go){location.hash='w-'+b.dataset.go;return}
 const a=b.dataset.act,p=find(b);
-if(a==='rate'){const v=+b.dataset.v;p.r=p.r===v?0:v;save();render()}
+if(a==='rate'){const v=+b.dataset.v,nv=p.r===v?0:v;S.pins.forEach(q=>{if(key(q)===key(p))q.r=nv});save();render()}
 else if(a==='untag'){const g=(p.tg||[])[+b.dataset.v];S.pins.forEach(q=>{if(key(q)===key(p))q.tg=(q.tg||[]).filter(x=>x!==g)});save();render()}
 else if(a==='play'){p.p=+b.dataset.v;save();render()}
 else if(a==='del'){if(armed!==p.id){armed=p.id;b.textContent='Tap again to remove';b.classList.add('warn');return}S.pins=S.pins.filter(q=>q!==p);save();render()}
@@ -181,6 +182,7 @@ else if(a==='import'){let d;try{d=JSON.parse($('#imp').value)}catch(x){toast('Th
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='impf'&&t.files[0]){t.files[0].text().then(x=>{$('#imp').value=x;toast('Loaded. Tap Replace to restore.')});return}const p=find(t);if(t.dataset.act==='tagin'){const g=t.value.trim().slice(0,40);if(!g)return;S.pins.forEach(q=>{if(key(q)===key(p)&&!(q.tg||[]).some(x=>x.toLowerCase()===g.toLowerCase()))q.tg=[...(q.tg||[]),g]});save();render();const n=document.querySelector(`.pin[data-id="${p.id}"] .tagin`);if(n)n.focus()}else if(t.id==='gf')fillAlbums();else if(t.dataset.act==='keep'){p.k=t.checked;save()}else if(t.dataset.act==='note'){p.n=t.value;save()}else if(t.id==='sort')fillAlbums()});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')fillAlbums();if(t.id==='sq'){clearTimeout(qTimer);qTimer=setTimeout(()=>search(t.value),350)}if(t.name==='t'){const v=t.value.toLowerCase().trim(),f=t.form.a,m=[...S.pins].reverse().find(p=>p.t.toLowerCase()===v);if(m&&!f.value)f.value=m.a}});
 document.addEventListener('submit',e=>{if(e.target.id!=='addf')return;e.preventDefault();const f=e.target,t=f.t.value.trim(),a=f.a.value.trim();if(!t)return;const w=route().w;if(S.pins.some(p=>p.w===w&&key(p)===key({t,a}))){toast('Already pinned this week');return}const prev=art({t,a});S.pins.push(clean({id:uid(),w,t,a,y:prev?.y,img:prev?.img,url:prev?.url,cid:prev?.cid,tg:prev?.tg}));save();render()});
+norm();
 window.addEventListener('hashchange',()=>{target=null;render()});
 render();
 }
