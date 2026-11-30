@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pinned albums</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pinned"><meta name="theme-color" content="#2b3fd6"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet"><style id="css">
+/* VOICE: personal listening diary, quick to use with one thumb, a bit playful
+   IDEA: a record crate; each week's pins are sleeves, the history is a shelf
+   PICTURE: generated sleeves with a record peeking out, coloured from the album name
+   COLOUR and TYPE: cobalt header band, hot pink and sun yellow accents; Archivo wide for titles
+   LAYOUT: tabs under the band; week view = sleeve cards + add form; shelf = rows per week */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1030);--ink:light-dark(#141a3a,#eef0ff);--soft:light-dark(#5a6080,#a8aed0);--line:light-dark(#e3e5ef,#262c55);--card:light-dark(#f5f6fb,#141a42);--blue:#2b3fd6;--pink:#ff4f9a;--sun:#ffc93a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.top{background:var(--blue);color:#fff;padding-bottom:0}
+.tw{max-width:1100px;margin:0 auto}
+.top h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:900;font-stretch:118%;letter-spacing:-.01em}
+.top p{margin:6px 0 0;opacity:.85}
+#status{font-size:13px;opacity:.8}
+nav{display:flex;gap:4px;margin-top:22px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto}
+h2{font-size:clamp(24px,3.5vw,32px);line-height:1.1;margin:0;font-stretch:112%;font-weight:800}
+h3{margin:0;font-size:18px;line-height:1.2}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;background:var(--ink);color:var(--bg);font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.link{background:none;color:var(--soft);padding:0 6px;font-weight:500;text-decoration:underline}
+.link.warn{color:var(--pink)}
+input,textarea,select{font-size:16px;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+.weekbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.weekbar .mid{flex:1 1 220px}
+.weekbar p{margin:2px 0 0;color:var(--soft)}
+.arrow{width:44px;padding:0;font-size:22px;background:var(--card);color:var(--ink)}
+.carry{background:var(--sun);color:#141a3a;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.carry p{margin:0;flex:1 1 240px}.carry button{background:#141a3a;color:#fff}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:16px}
+.pin{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}
+.pd{display:grid;gap:10px}
+.ar{margin:2px 0 0;color:var(--soft)}
+.badge{display:inline-block;background:var(--pink);color:#fff;border-radius:99px;font-size:13px;padding:1px 9px;margin-left:4px;white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lab{font-size:13px;color:var(--soft);width:64px;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:0 11px;font-size:14px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.stars{display:flex}
+.star{background:none;color:var(--line);font-size:26px;padding:0 4px;min-width:40px}
+.star.on{color:var(--sun)}
+.foot{justify-content:space-between}
+.keep{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.keep input{width:22px;height:22px;min-height:0;accent-color:var(--pink)}
+.sleeve{--h:220;position:relative;aspect-ratio:1;border-radius:6px;background:linear-gradient(140deg,hsl(var(--h) 75% 58%),hsl(calc(var(--h) + 40) 70% 38%));color:#fff;padding:9px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;box-shadow:0 6px 14px -8px rgba(10,14,40,.6);isolation:isolate}
+.sleeve::before{content:"";position:absolute;width:86%;aspect-ratio:1;border-radius:50%;right:-40%;top:7%;background:radial-gradient(circle,hsl(var(--h) 80% 70%) 0 13%,#111 14% 30%,#222 31% 33%,#111 34% 60%,#2a2a2a 61% 62%,#111 63%);z-index:-1}
+.sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.35));z-index:-1}
+.st{font-weight:800;font-stretch:105%;font-size:15px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sa{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.add{border:2px dashed var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;align-content:start}
+.add label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.empty{color:var(--soft);padding:24px 0}
+.shelfrow{padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px}
+.sh{color:var(--ink);text-decoration:none}.sh b{display:block;font-size:20px;font-stretch:110%}.sh span{color:var(--soft);font-size:14px}
+.minis{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
+.mini{flex:none;width:96px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.25}
+.mini .sleeve .st{font-size:12px}.mini .sleeve .sa{display:none}
+.mt{display:block;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr{color:var(--sun);letter-spacing:1px;font-size:12px;-webkit-text-stroke:.3px #a07800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.tools input{flex:1 1 220px;width:auto}.tools select{flex:0 1 200px;width:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--soft);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}.stars-t{color:var(--sun);white-space:nowrap}
+.bk{display:grid;gap:12px;max-width:720px}.bk textarea{min-height:140px;font-size:13px;font-family:ui-monospace,monospace}
+.bk p{margin:0;color:var(--soft)}
+.sleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;z-index:0}
+.sleeve.has{padding:0}.sleeve.has::after{display:none}.sleeve.has .st,.sleeve.has .sa{display:none}
+.sleeve.has::before{z-index:-1}
+.res{display:grid;gap:6px}
+.ritem{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);padding:6px;font-weight:500;min-height:64px}
+.ritem img{width:52px;height:52px;border-radius:4px;object-fit:cover}
+.ritem b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ritem span{color:var(--soft);font-size:14px}
+.add summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center}
+.add form{display:grid;gap:10px}
+.tgt{background:var(--sun);color:#141a3a;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tgt .link{color:#141a3a}
+.am{color:var(--blue);font-size:14px}
+:root[data-theme=dark] .am{color:#9fb0ff}
+@media (prefers-color-scheme:dark){.am{color:#9fb0ff}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){.pin{grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px}.lab{width:auto;flex-basis:100%}.shelfrow{grid-template-columns:1fr;gap:8px}.mini{width:80px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+</style></head><body><div id="app"><header class="top band"><div class="tw"><h1>Pinned</h1><p>Albums I pinned each week, and what I thought.</p><nav id="nav"><a href="#" data-v="week">This week</a><a href="#shelf" data-v="shelf">Shelf</a><a href="#albums" data-v="albums">Albums</a><a href="#backup" data-v="backup">Backup</a></nav></div></header><main id="main" class="band"></main><div id="toast" role="status" aria-live="polite"></div></div><script>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const LKEY='pinned-albums-v1';
+let S={pins:[]};try{const l=JSON.parse(localStorage.getItem(LKEY)||'null');if(l&&Array.isArray(l.pins))S=l}catch(e){}
+const PLAY=['Not yet','Once','A few times','On repeat'];
+let armed=null,target=null,results=[],qTimer=null,jn=0;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mon=d=>{d=new Date(d);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const addW=(s,n)=>addD(s,7*n);
+const THIS=iso(mon(new Date()));
+const fmt=(s,o)=>parse(s).toLocaleDateString('en-GB',o||{day:'numeric',month:'short'});
+const range=s=>fmt(s)+' – '+fmt(addD(s,6));
+const key=p=>((p.t||'')+'|'+(p.a||'')).toLowerCase().replace(/\s+/g,' ').trim();
+const hue=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%360};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sleeve=p=>{const im=safe(p.img);return `<div class="sleeve${im?' has':''}" style="--h:${hue(key(p))}">${im?`<img src="${esc(im)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('has');this.remove()">`:''}<span class="st">${esc(p.t)}</span><span class="sa">${esc(p.a)}</span></div>`};
+const starsTxt=r=>r?'★'.repeat(r):'';
+const streak=p=>{let n=1,w=addW(p.w,-1);const k=key(p);while(S.pins.some(q=>q.w===w&&key(q)===k)){n++;w=addW(w,-1)}return n};
+const art=p=>{for(let i=S.pins.length-1;i>=0;i--){const q=S.pins[i];if(key(q)===key(p)&&q.img)return q}return null};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2600)}
+function save(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){toast('Couldn’t save in this browser')}}
+function route(){const h=location.hash.slice(1);if(/^w-\d{4}-\d{2}-\d{2}$/.test(h))return{v:'week',w:h.slice(2)};if(['shelf','albums','backup'].includes(h))return{v:h};return{v:'week',w:THIS}}
+function itunes(term){return new Promise((res,rej)=>{const cb='__it'+(++jn),s=document.createElement('script');const clean=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{clean();rej(new Error('timeout'))},8000);window[cb]=d=>{clean();res((d&&d.results)||[])};s.onerror=()=>{clean();rej(new Error('network'))};s.src='https://itunes.apple.com/search?'+new URLSearchParams({term,entity:'album',limit:'10',country:'gb',callback:cb});document.head.appendChild(s)})}
+const big=u=>safe(u).replace(/\/\d+x\d+bb\./,'/600x600bb.');
+function render(){const r=route();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===r.v));const m=$('#main');armed=null;
+if(r.v==='week')m.innerHTML=weekView(r.w);else if(r.v==='shelf')m.innerHTML=shelfView();else if(r.v==='albums'){m.innerHTML=albumsView();fillAlbums()}else m.innerHTML=backupView()}
+function weekView(w){const pins=S.pins.filter(p=>p.w===w),ks=new Set(pins.map(key));const carry=S.pins.filter(p=>p.w===addW(w,-1)&&p.k&&!ks.has(key(p)));
+const seen=new Map();S.pins.forEach(p=>seen.set(key(p),p));const past=[...seen.values()];const tp=target&&S.pins.find(p=>p.id===target);
+return `<div class="weekbar"><button class="arrow" data-go="${addW(w,-1)}" aria-label="Previous week">‹</button><div class="mid"><h2>Week of ${esc(fmt(w,{day:'numeric',month:'long',year:'numeric'}))}</h2><p>${esc(range(w))}${w===THIS?' · this week':''} · ${pins.length} pinned</p></div><button class="arrow" data-go="${addW(w,1)}" aria-label="Next week">›</button>${w!==THIS?`<button class="ghost" data-go="${THIS}">Back to this week</button>`:''}</div>
+${carry.length?`<div class="carry"><p>Kept from last week: <b>${carry.map(p=>esc(p.t)).join(', ')}</b></p><button data-act="carry">Bring ${carry.length>1?'them':'it'} over</button></div>`:''}
+<div class="pins">${pins.map(card).join('')}<div class="add" id="addbox"><h3>Pin an album</h3>${tp?`<div class="tgt"><span>Finding the cover for <b>${esc(tp.t)}</b></span><button class="link" data-act="untarget">Cancel</button></div>`:''}<input id="sq" type="search" placeholder="Search Apple Music" aria-label="Search Apple Music" autocomplete="off"><div class="res" id="res"></div>
+<details><summary>Add by hand instead</summary><form id="addf"><label>Album<input name="t" list="dl-t" required autocomplete="off"></label><label>Artist<input name="a" list="dl-a" autocomplete="off"></label><button>Pin it</button><datalist id="dl-t">${past.map(p=>`<option value="${esc(p.t)}">`).join('')}</datalist><datalist id="dl-a">${[...new Set(past.map(p=>p.a).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist></form></details></div></div>
+${!pins.length&&!carry.length?'<p class="empty">Nothing pinned this week yet. Search for the albums you pinned in Apple Music.</p>':''}`}
+function card(p){const st=streak(p),u=safe(p.url);return `<article class="pin" data-id="${esc(p.id)}">${sleeve(p)}<div class="pd"><div><h3>${esc(p.t)}</h3><p class="ar">${esc(p.a)||'Unknown artist'}${p.y?' · '+esc(p.y):''}${st>1?` <span class="badge">week ${st}</span>`:''}</p>${u?`<a class="am" href="${esc(u)}" target="_blank" rel="noopener">Open in Apple Music</a>`:`<button class="link" data-act="target">Find cover</button>`}</div>
+<div class="row"><span class="lab">Listened</span><div class="chips">${PLAY.map((l,i)=>`<button class="chip${(p.p||0)===i?' on':''}" data-act="play" data-v="${i}" aria-pressed="${(p.p||0)===i}">${l}</button>`).join('')}</div></div>
+<div class="row"><span class="lab">Rating</span><div class="stars">${[1,2,3,4,5].map(i=>`<button class="star${(p.r||0)>=i?' on':''}" data-act="rate" data-v="${i}" aria-label="${i} star${i>1?'s':''}">★</button>`).join('')}</div></div>
+<textarea data-act="note" aria-label="Notes on ${esc(p.t)}" placeholder="What did you think?">${esc(p.n)}</textarea>
+<div class="row foot"><label class="keep"><input type="checkbox" data-act="keep"${p.k?' checked':''}> Keep pinned next week</label><button class="link" data-act="del">Remove</button></div></div></article>`}
+function showResults(){const el=$('#res');if(!el)return;el.innerHTML=results.map((a,i)=>`<button class="ritem" data-act="pick" data-v="${i}">${safe(a.artworkUrl60)?`<img src="${esc(safe(a.artworkUrl60))}" alt="">`:'<span></span>'}<span><b>${esc(a.collectionName)}</b><span>${esc(a.artistName)}${a.releaseDate?' · '+esc(String(a.releaseDate).slice(0,4)):''}</span></span></button>`).join('')}
+async function search(q){const el=$('#res');if(!q.trim()){results=[];showResults();return}if(el)el.innerHTML='<p class="empty" style="padding:6px 0">Searching…</p>';try{const r=await itunes(q.trim());if(($('#sq')||{}).value!==q)return;results=r;showResults();if(!r.length&&el)el.innerHTML='<p class="empty" style="padding:6px 0">No matches. Try fewer words, or add it by hand.</p>'}catch(e){if(el)el.innerHTML='<p class="empty" style="padding:6px 0">Couldn’t reach Apple Music. Check your connection, or add it by hand.</p>'}}
+function shelfView(){const ws=[...new Set(S.pins.map(p=>p.w))].sort().reverse();if(!ws.length)return '<h2>Shelf</h2><p class="empty">Your past weeks will line up here once you start pinning.</p>';
+return '<h2>Shelf</h2>'+ws.map(w=>`<section class="shelfrow"><a class="sh" href="#w-${w}"><b>${esc(fmt(w))}</b><span>${esc(range(w))}</span></a><div class="minis">${S.pins.filter(p=>p.w===w).map(p=>`<a class="mini" href="#w-${w}" title="${esc(p.t)} · ${esc(p.a)}">${sleeve(p)}<span class="mt">${esc(p.t)}</span><span class="mr">${starsTxt(p.r)}</span></a>`).join('')}</div></section>`).join('')}
+function agg(){const m=new Map();[...S.pins].sort((a,b)=>a.w<b.w?-1:1).forEach(p=>{const k=key(p);const o=m.get(k)||{t:p.t,a:p.a,weeks:0,r:0,n:'',last:p.w};o.weeks++;o.last=p.w;if(p.r)o.r=p.r;if(p.n&&p.n.trim())o.n=p.n.trim();m.set(k,o)});return [...m.values()]}
+function albumsView(){return `<h2>Albums</h2><div class="tools"><input id="q" type="search" placeholder="Search albums, artists, notes" aria-label="Search"><select id="sort" aria-label="Sort"><option value="last">Most recent</option><option value="r">Highest rated</option><option value="weeks">Most weeks pinned</option><option value="t">A to Z</option></select></div><table class="stack"><thead><tr><th>Album</th><th>Artist</th><th>Weeks</th><th>Rating</th><th>Last pinned</th><th>Note</th></tr></thead><tbody id="tb"></tbody></table>`}
+function fillAlbums(){const q=($('#q')?.value||'').toLowerCase(),s=$('#sort')?.value||'last';let l=agg().filter(o=>!q||(o.t+' '+o.a+' '+o.n).toLowerCase().includes(q));
+l.sort(s==='r'?(a,b)=>b.r-a.r||(b.last>a.last?1:-1):s==='weeks'?(a,b)=>b.weeks-a.weeks:s==='t'?(a,b)=>a.t.localeCompare(b.t):(a,b)=>b.last>a.last?1:b.last<a.last?-1:0);
+$('#tb').innerHTML=l.length?l.map(o=>`<tr><td data-l="Album"><b>${esc(o.t)}</b></td><td data-l="Artist">${esc(o.a)}</td><td data-l="Weeks" class="n">${o.weeks}</td><td data-l="Rating" class="stars-t">${starsTxt(o.r)}</td><td data-l="Last pinned" class="n"><a href="#w-${o.last}">${esc(fmt(o.last,{day:'numeric',month:'short',year:'numeric'}))}</a></td><td data-l="Note">${esc(o.n)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">No albums yet.</td></tr>'}
+function csv(){const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return 'week,album,artist,year,listened,rating,kept,note\n'+[...S.pins].sort((a,b)=>a.w<b.w?-1:1).map(p=>[p.w,p.t,p.a,p.y,PLAY[p.p||0],p.r||'',p.k?'yes':'',p.n].map(c).join(',')).join('\n')}
+function backupView(){return `<div class="bk"><h2>Backup</h2><p>Your log is saved in this browser only. Download a backup now and then, and use it to move the log to another device.</p><div class="row"><button data-act="dl">Download backup</button><button class="ghost" data-act="dlcsv">Download CSV</button></div><h3>Restore</h3><p>Choose a backup file, or paste one (a backup copied from the old Claude version works too).</p><input type="file" id="impf" accept=".json,application/json"><textarea id="imp" placeholder="Or paste a backup here" aria-label="Paste backup"></textarea><div class="row"><button class="ghost" data-act="import">Replace log with this backup</button></div></div>`}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const find=el=>{const a=el.closest('.pin');return a&&S.pins.find(p=>p.id===a.dataset.id)};
+const clean=p=>({id:String(p.id||uid()),w:p.w,t:String(p.t),a:String(p.a||''),y:String(p.y||''),img:safe(p.img),url:safe(p.url),cid:p.cid?String(p.cid):'',p:+p.p||0,r:+p.r||0,n:String(p.n||''),k:!!p.k});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.go){location.hash='w-'+b.dataset.go;return}
+const a=b.dataset.act,p=find(b);
+if(a==='rate'){const v=+b.dataset.v;p.r=p.r===v?0:v;save();render()}
+else if(a==='play'){p.p=+b.dataset.v;save();render()}
+else if(a==='del'){if(armed!==p.id){armed=p.id;b.textContent='Tap again to remove';b.classList.add('warn');return}S.pins=S.pins.filter(q=>q!==p);save();render()}
+else if(a==='target'){target=p.id;render();const q=$('#sq');q.value=p.t+' '+p.a;q.scrollIntoView({behavior:'smooth',block:'center'});search(q.value)}
+else if(a==='untarget'){target=null;render()}
+else if(a==='pick'){const r=results[+b.dataset.v];if(!r)return;const d={t:r.collectionName||'',a:r.artistName||'',y:r.releaseDate?String(r.releaseDate).slice(0,4):'',img:big(r.artworkUrl100),url:safe(r.collectionViewUrl),cid:String(r.collectionId||'')};const w=route().w;
+if(target){const tp=S.pins.find(q=>q.id===target);if(tp){const old=key(tp);S.pins.forEach(q=>{if(key(q)===old)Object.assign(q,d)})}target=null;toast('Cover added')}
+else{if(S.pins.some(q=>q.w===w&&key(q)===key(d))){toast('Already pinned this week');return}S.pins.push(clean({id:uid(),w,...d}))}
+results=[];save();render()}
+else if(a==='carry'){const w=route().w,ks=new Set(S.pins.filter(q=>q.w===w).map(key));S.pins.filter(q=>q.w===addW(w,-1)&&q.k&&!ks.has(key(q))).forEach(q=>S.pins.push(clean({id:uid(),w,t:q.t,a:q.a,y:q.y,img:q.img,url:q.url,cid:q.cid})));save();render()}
+else if(a==='dl')download('pinned-backup-'+iso(new Date())+'.json',JSON.stringify(S,null,1),'application/json');
+else if(a==='dlcsv')download('pinned-'+iso(new Date())+'.csv',csv(),'text/csv');
+else if(a==='import'){let d;try{d=JSON.parse($('#imp').value)}catch(x){toast('That isn’t a valid backup');return}if(!d||!Array.isArray(d.pins)){toast('That isn’t a valid backup');return}if(armed!=='imp'){armed='imp';b.textContent='Tap again to replace '+S.pins.length+' entries';return}S={pins:d.pins.filter(p=>p&&p.t&&/^\d{4}-\d{2}-\d{2}$/.test(p.w)).map(clean)};save();toast('Backup restored');render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='impf'&&t.files[0]){t.files[0].text().then(x=>{$('#imp').value=x;toast('Loaded. Tap Replace to restore.')});return}const p=find(t);if(t.dataset.act==='keep'){p.k=t.checked;save()}else if(t.dataset.act==='note'){p.n=t.value;save()}else if(t.id==='sort')fillAlbums()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')fillAlbums();if(t.id==='sq'){clearTimeout(qTimer);qTimer=setTimeout(()=>search(t.value),350)}if(t.name==='t'){const v=t.value.toLowerCase().trim(),f=t.form.a,m=[...S.pins].reverse().find(p=>p.t.toLowerCase()===v);if(m&&!f.value)f.value=m.a}});
+document.addEventListener('submit',e=>{if(e.target.id!=='addf')return;e.preventDefault();const f=e.target,t=f.t.value.trim(),a=f.a.value.trim();if(!t)return;const w=route().w;if(S.pins.some(p=>p.w===w&&key(p)===key({t,a}))){toast('Already pinned this week');return}const prev=art({t,a});S.pins.push(clean({id:uid(),w,t,a,y:prev?.y,img:prev?.img,url:prev?.url,cid:prev?.cid}));save();render()});
+window.addEventListener('hashchange',()=>{target=null;render()});
+render();
+}
+</script></body></html>
